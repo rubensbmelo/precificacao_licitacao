@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Precificação — Limpeza e Conservação</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f3ef;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: #dedad3;
+    --border2: #ccc8c0;
+    --text: #1a1916;
+    --text2: #6b6760;
+    --text3: #9e9b96;
+    --accent: #2d5a3d;
+    --accent-light: #e8f0ea;
+    --accent-text: #1e3d29;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Syne', sans-serif;
+    --radius: 6px;
+    --radius-lg: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 1.25rem 1rem 4rem;
+  }
+
+  .page { max-width: 860px; margin: 0 auto; }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1.5px solid var(--border2);
+    flex-wrap: wrap;
+  }
+
+  .header-left h1 {
+    font-size: clamp(16px, 4vw, 22px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .header-left p {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--accent-light);
+    color: var(--accent-text);
+    border: 1px solid #c5d9ca;
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+    align-self: flex-start;
+  }
+
+  /* Summary cards */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+
+  @media (min-width: 480px) {
+    .summary { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  }
+
+  .scard {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 12px 14px;
+  }
+
+  .scard.highlight {
+    background: var(--accent);
+    border-color: var(--accent);
+    grid-column: span 2;
+  }
+
+  @media (min-width: 480px) {
+    .scard.highlight { grid-column: span 1; }
+  }
+
+  .scard .sc-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .scard.highlight .sc-label { color: #9dc4aa; }
+
+  .scard .sc-val {
+    font-family: var(--mono);
+    font-size: clamp(14px, 3vw, 18px);
+    font-weight: 500;
+    color: var(--text);
+    word-break: break-all;
+  }
+
+  .scard.highlight .sc-val { color: #ffffff; font-size: clamp(15px, 3.5vw, 20px); }
+
+  .scard .sc-sub {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text3);
+    margin-top: 3px;
+  }
+
+  .scard.highlight .sc-sub { color: #9dc4aa; }
+
+  .qty-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .qty-row input {
+    width: 48px;
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 500;
+    text-align: center;
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid rgba(255,255,255,0.4);
+    color: #fff;
+    padding: 2px 4px;
+    outline: none;
+  }
+
+  .qty-row input:focus { border-bottom-color: #fff; }
+  .qty-row span { font-family: var(--mono); font-size: 10px; color: #9dc4aa; }
+
+  /* Modules */
+  .modulo {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+
+  .modulo-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+    gap: 8px;
+  }
+
+  .modulo-head:hover { background: var(--surface2); }
+  .modulo-head.open { border-bottom: 1px solid var(--border); }
+
+  .modulo-head-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .mod-num {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 500;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .mod-title {
+    font-size: clamp(12px, 3vw, 14px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .modulo-head-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .mod-total {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .arrow {
+    font-size: 10px;
+    color: var(--text3);
+    transition: transform 0.2s;
+    display: inline-block;
+  }
+
+  .arrow.open { transform: rotate(180deg); }
+
+  .modulo-body { display: none; padding: 0 0 8px; }
+  .modulo-body.open { display: block; }
+
+  .submod-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.07em;
+    color: var(--text3);
+    text-transform: uppercase;
+    padding: 10px 14px 5px;
+  }
+
+  /* Field rows */
+  .field-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--bg);
+    transition: background 0.1s;
+    flex-wrap: wrap;
+  }
+
+  .field-row:hover { background: var(--surface2); }
+  .field-row:last-of-type { border-bottom: none; }
+
+  .field-row label {
+    font-size: 12px;
+    color: var(--text2);
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .field-row .pct-badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text3);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 5px;
+    white-space: nowrap;
+  }
+
+  .field-row input[type=number] {
+    font-family: var(--mono);
+    font-size: 13px;
+    text-align: right;
+    width: 100px;
+    padding: 5px 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+    flex-shrink: 0;
+  }
+
+  .field-row input[type=number]:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .field-row .calc-val {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text2);
+    text-align: right;
+    min-width: 100px;
+    flex-shrink: 0;
+  }
+
+  /* On very small screens, stack label and input */
+  @media (max-width: 380px) {
+    .field-row { flex-wrap: wrap; }
+    .field-row label { flex-basis: 100%; }
+    .field-row input[type=number],
+    .field-row .calc-val { margin-left: auto; }
+    .field-row .pct-badge { display: none; }
+  }
+
+  .sub-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 14px;
+    margin: 4px 8px;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    gap: 8px;
+  }
+
+  .sub-row span:first-child {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    min-width: 0;
+  }
+
+  .sub-row span:last-child {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* Resumo final */
+  .resumo {
+    background: var(--surface);
+    border: 1.5px solid var(--border2);
+    border-radius: var(--radius-lg);
+    margin-top: 1.25rem;
+    overflow: hidden;
+  }
+
+  .resumo-header {
+    background: var(--surface2);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text2);
+    font-family: var(--mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-weight: 500;
+  }
+
+  .resumo-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--bg);
+    font-size: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .resumo-row span:last-child {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text2);
+    white-space: nowrap;
+  }
+
+  .resumo-sub {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 14px;
+    background: var(--surface2);
+    font-size: 12px;
+    font-weight: 600;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .resumo-sub span:last-child {
+    font-family: var(--mono);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .resumo-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 14px;
+    background: var(--accent);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .resumo-total span:first-child {
+    font-size: 13px;
+    font-weight: 600;
+    color: #e0ede3;
+  }
+
+  .resumo-total span:last-child {
+    font-family: var(--mono);
+    font-size: clamp(16px, 4vw, 20px);
+    font-weight: 500;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { opacity: 0.4; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="header-left">
+      <h1>Planilha de custos e formação de preços</h1>
+      <p>LIMPEZA E CONSERVAÇÃO · IN 05/2017 · RECIFE/PE · 2026</p>
+    </div>
+    <span class="badge">BR SOLUÇÕES</span>
+  </header>
+
+  <div class="summary">
+    <div class="scard">
+      <div class="sc-label">Custo do empregado</div>
+      <div class="sc-val" id="m-custo">R$ 0,00</div>
+      <div class="sc-sub">subtotal módulos 1–5</div>
+    </div>
+    <div class="scard">
+      <div class="sc-label">BDI (módulo 6)</div>
+      <div class="sc-val" id="m-bdi">R$ 0,00</div>
+      <div class="sc-sub">tributos + lucro</div>
+    </div>
+    <div class="scard">
+      <div class="sc-label">Total por empregado</div>
+      <div class="sc-val" id="m-total">R$ 0,00</div>
+      <div class="sc-sub">mensal</div>
+    </div>
+    <div class="scard highlight">
+      <div class="sc-label">Total do contrato</div>
+      <div class="sc-val" id="m-contrato">R$ 0,00</div>
+      <div class="qty-row">
+        <input type="number" id="qtd-emp" value="1" min="1">
+        <span>empregados</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Módulo 1 -->
+  <div class="modulo">
+    <div class="modulo-head open" onclick="toggleMod(this)">
+      <div class="modulo-head-left">
+        <span class="mod-num">MOD 1</span>
+        <span class="mod-title">Composição da remuneração</span>
+      </div>
+      <div class="modulo-head-right">
+        <span class="mod-total" id="t-m1">R$ 0,00</span>
+        <span class="arrow open">▼</span>
+      </div>
+    </div>
+    <div class="modulo-body open">
+      <div class="field-row"><label>Salário-base</label><span></span><input type="number" id="m1-salario" value="2236.46" step="0.01"></div>
+      <div class="field-row"><label>Adicional de periculosidade</label><span class="pct-badge">30% s/ sal.</span><input type="number" id="m1-peri" value="0" step="0.01"></div>
+      <div class="field-row"><label>Adicional de insalubridade</label><span></span><input type="number" id="m1-insalub" value="0" step="0.01"></div>
+      <div class="field-row"><label>Adicional noturno</label><span></span><input type="number" id="m1-noturno" value="0" step="0.01"></div>
+      <div class="field-row"><label>Outros</label><span></span><input type="number" id="m1-outros" value="0" step="0.01"></div>
+      <div class="sub-row"><span>Total módulo 1</span><span id="sub-m1">R$ 0,00</span></div>
+    </div>
+  </div>
+
+  <!-- Módulo 2 -->
+  <div class="modulo">
+    <div class="modulo-head" onclick="toggleMod(this)">
+      <div class="modulo-head-left"><span class="mod-num">MOD 2</span><span class="mod-title">Encargos e benefícios</span></div>
+      <div class="modulo-head-right"><span class="mod-total" id="t-m2">R$ 0,00</span><span class="arrow">▼</span></div>
+    </div>
+    <div class="modulo-body">
+      <div class="submod-label">2.1 — 13º salário e adicional de férias</div>
+      <div class="field-row"><label>13º salário</label><span class="pct-badge">8,33%</span><span class="calc-val" id="v-21a">R$ 0,00</span></div>
+      <div class="field-row"><label>Adicional de férias</label><span class="pct-badge">2,78%</span><span class="calc-val" id="v-21b">R$ 0,00</span></div>
+      <div class="sub-row"><span>Total 2.1</span><span id="sub-21">R$ 0,00</span></div>
+
+      <div class="submod-label">2.2 — GPS, FGTS e contribuições</div>
+      <div class="field-row"><label>INSS (%)</label><span></span><input type="number" id="p-inss" value="20" step="0.01"></div>
+      <div class="field-row"><label>SAT / RAT (%)</label><span></span><input type="number" id="p-sat" value="1" step="0.01"></div>
+      <div class="field-row"><label>Salário educação (%)</label><span></span><input type="number" id="p-saledu" value="0" step="0.01"></div>
+      <div class="field-row"><label>SESC / SESI (%)</label><span></span><input type="number" id="p-sesc" value="0" step="0.01"></div>
+      <div class="field-row"><label>SENAI / SENAC (%)</label><span></span><input type="number" id="p-senai" value="0" step="0.01"></div>
+      <div class="field-row"><label>SEBRAE (%)</label><span></span><input type="number" id="p-sebrae" value="0" step="0.01"></div>
+      <div class="field-row"><label>INCRA (%)</label><span></span><input type="number" id="p-incra" value="0" step="0.01"></div>
+      <div class="field-row"><label>FGTS (%)</label><span></span><input type="number" id="p-fgts" value="8" step="0.01"></div>
+      <div class="sub-row"><span>Total 2.2</span><span id="sub-22">R$ 0,00</span></div>
+
+      <div class="submod-label">2.3 — Benefícios mensais e diários</div>
+      <div class="field-row"><label>Vale-transporte (líquido)</label><span></span><input type="number" id="b-transporte" value="63.81" step="0.01"></div>
+      <div class="field-row"><label>Auxílio-refeição/alimentação</label><span></span><input type="number" id="b-refeicao" value="352.00" step="0.01"></div>
+      <div class="field-row"><label>Cesta básica</label><span></span><input type="number" id="b-cesta" value="0" step="0.01"></div>
+      <div class="field-row"><label>Cobertura social</label><span></span><input type="number" id="b-cobertura" value="83.93" step="0.01"></div>
+      <div class="field-row"><label>Outros benefícios</label><span></span><input type="number" id="b-outros" value="0" step="0.01"></div>
+      <div class="sub-row"><span>Total 2.3</span><span id="sub-23">R$ 0,00</span></div>
+      <div class="sub-row" style="margin-top:4px;background:#e8f0ea;border:1px solid #c5d9ca">
+        <span style="color:var(--accent-text)">Total módulo 2</span>
+        <span id="sub-m2" style="color:var(--accent)">R$ 0,00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Módulo 3 -->
+  <div class="modulo">
+    <div class="modulo-head" onclick="toggleMod(this)">
+      <div class="modulo-head-left"><span class="mod-num">MOD 3</span><span class="mod-title">Provisão para rescisão</span></div>
+      <div class="modulo-head-right"><span class="mod-total" id="t-m3">R$ 0,00</span><span class="arrow">▼</span></div>
+    </div>
+    <div class="modulo-body">
+      <div class="field-row"><label>Aviso prévio indenizado</label><span class="pct-badge">0,26%</span><span class="calc-val" id="v-m3a">R$ 0,00</span></div>
+      <div class="field-row"><label>FGTS s/ av. prévio indenizado</label><span class="pct-badge">0,02%</span><span class="calc-val" id="v-m3b">R$ 0,00</span></div>
+      <div class="field-row"><label>Multa FGTS s/ av. prévio indenizado</label><span class="pct-badge">0,10%</span><span class="calc-val" id="v-m3c">R$ 0,00</span></div>
+      <div class="field-row"><label>Aviso prévio trabalhado</label><span class="pct-badge">1,03%</span><span class="calc-val" id="v-m3d">R$ 0,00</span></div>
+      <div class="field-row"><label>Encargos 2.2 s/ av. prévio trabalhado</label><span class="pct-badge">0,30%</span><span class="calc-val" id="v-m3e">R$ 0,00</span></div>
+      <div class="field-row"><label>Multa FGTS s/ av. prévio trabalhado</label><span class="pct-badge">1,70%</span><span class="calc-val" id="v-m3f">R$ 0,00</span></div>
+      <div class="sub-row"><span>Total módulo 3</span><span id="sub-m3">R$ 0,00</span></div>
+    </div>
+  </div>
+
+  <!-- Módulo 4 -->
+  <div class="modulo">
+    <div class="modulo-head" onclick="toggleMod(this)">
+      <div class="modulo-head-left"><span class="mod-num">MOD 4</span><span class="mod-title">Reposição do profissional ausente</span></div>
+      <div class="modulo-head-right"><span class="mod-total" id="t-m4">R$ 0,00</span><span class="arrow">▼</span></div>
+    </div>
+    <div class="modulo-body">
+      <div class="submod-label">4.1 — Ausências legais</div>
+      <div class="field-row"><label>Férias</label><span class="pct-badge">8,33%</span><span class="calc-val" id="v-m4a">R$ 0,00</span></div>
+      <div class="field-row"><label>Ausências legais</label><span class="pct-badge">2,22%</span><span class="calc-val" id="v-m4b">R$ 0,00</span></div>
+      <div class="field-row"><label>Licença-paternidade</label><span class="pct-badge">0,01%</span><span class="calc-val" id="v-m4c">R$ 0,00</span></div>
+      <div class="field-row"><label>Acidente de trabalho</label><span class="pct-badge">0,02%</span><span class="calc-val" id="v-m4d">R$ 0,00</span></div>
+      <div class="field-row"><label>Auxílio-doença</label><span class="pct-badge">1,66%</span><span class="calc-val" id="v-m4f">R$ 0,00</span></div>
+      <div class="submod-label">4.2 — Intrajornada</div>
+      <div class="field-row"><label>Intervalo repouso/alimentação</label><span></span><input type="number" id="m4-intrajornada" value="0" step="0.01"></div>
+      <div class="sub-row"><span>Total módulo 4</span><span id="sub-m4">R$ 0,00</span></div>
+    </div>
+  </div>
+
+  <!-- Módulo 5 -->
+  <div class="modulo">
+    <div class="modulo-head" onclick="toggleMod(this)">
+      <div class="modulo-head-left"><span class="mod-num">MOD 5</span><span class="mod-title">Insumos diversos</span></div>
+      <div class="modulo-head-right"><span class="mod-total" id="t-m5">R$ 0,00</span><span class="arrow">▼</span></div>
+    </div>
+    <div class="modulo-body">
+      <div class="field-row"><label>Uniformes</label><span></span><input type="number" id="i-uniformes" value="12.33" step="0.01"></div>
+      <div class="field-row"><label>Materiais</label><span></span><input type="number" id="i-materiais" value="0" step="0.01"></div>
+      <div class="field-row"><label>Equipamentos</label><span></span><input type="number" id="i-equipamentos" value="0" step="0.01"></div>
+      <div class="field-row"><label>Outros</label><span></span><input type="number" id="i-outros" value="0" step="0.01"></div>
+      <div class="sub-row"><span>Total módulo 5</span><span id="sub-m5">R$ 0,00</span></div>
+    </div>
+  </div>
+
+  <!-- Módulo 6 -->
+  <div class="modulo">
+    <div class="modulo-head" onclick="toggleMod(this)">
+      <div class="modulo-head-left"><span class="mod-num">MOD 6</span><span class="mod-title">Custos indiretos, tributos e lucro</span></div>
+      <div class="modulo-head-right"><span class="mod-total" id="t-m6">R$ 0,00</span><span class="arrow">▼</span></div>
+    </div>
+    <div class="modulo-body">
+      <div class="field-row"><label>Custos indiretos (%)</label><span></span><input type="number" id="p-indiretos" value="0.10" step="0.01"></div>
+      <div class="field-row"><label>Lucro (%)</label><span></span><input type="number" id="p-lucro" value="0.10" step="0.01"></div>
+      <div class="field-row"><label>COFINS (%)</label><span></span><input type="number" id="p-cofins" value="1.28" step="0.01"></div>
+      <div class="field-row"><label>PIS (%)</label><span></span><input type="number" id="p-pis" value="0" step="0.01"></div>
+      <div class="field-row"><label>ISS (%)</label><span></span><input type="number" id="p-iss" value="5.00" step="0.01"></div>
+      <div class="sub-row"><span>Total módulo 6</span><span id="sub-m6">R$ 0,00</span></div>
+    </div>
+  </div>
+
+  <!-- Quadro-resumo -->
+  <div class="resumo">
+    <div class="resumo-header">Quadro-resumo do custo por empregado</div>
+    <div class="resumo-row"><span>Módulo 1 — Composição da remuneração</span><span id="r-m1">R$ 0,00</span></div>
+    <div class="resumo-row"><span>Módulo 2 — Encargos e benefícios</span><span id="r-m2">R$ 0,00</span></div>
+    <div class="resumo-row"><span>Módulo 3 — Provisão para rescisão</span><span id="r-m3">R$ 0,00</span></div>
+    <div class="resumo-row"><span>Módulo 4 — Reposição do profissional ausente</span><span id="r-m4">R$ 0,00</span></div>
+    <div class="resumo-row"><span>Módulo 5 — Insumos diversos</span><span id="r-m5">R$ 0,00</span></div>
+    <div class="resumo-sub"><span>Subtotal (1 + 2 + 3 + 4 + 5)</span><span id="r-sub">R$ 0,00</span></div>
+    <div class="resumo-row"><span>Módulo 6 — Custos indiretos, tributos e lucro</span><span id="r-m6">R$ 0,00</span></div>
+    <div class="resumo-total">
+      <span>Valor total por empregado / mês</span>
+      <span id="r-total">R$ 0,00</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const fmt = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const g = id => parseFloat(document.getElementById(id).value) || 0;
+const s = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = fmt(v); };
+
+function toggleMod(head) {
+  head.classList.toggle('open');
+  head.querySelector('.arrow').classList.toggle('open');
+  head.nextElementSibling.classList.toggle('open');
+}
+
+function calc() {
+  const sal = g('m1-salario') + g('m1-peri') + g('m1-insalub') + g('m1-noturno') + g('m1-outros');
+  const v21a = sal * 0.0833, v21b = sal * 0.0278, sub21 = v21a + v21b;
+  const base22 = sal + sub21;
+  const inss=base22*(g('p-inss')/100), sat=base22*(g('p-sat')/100), saledu=base22*(g('p-saledu')/100);
+  const sesc=base22*(g('p-sesc')/100), senai=base22*(g('p-senai')/100), sebrae=base22*(g('p-sebrae')/100);
+  const incra=base22*(g('p-incra')/100), fgts=base22*(g('p-fgts')/100);
+  const sub22 = inss+sat+saledu+sesc+senai+sebrae+incra+fgts;
+  const b23 = g('b-transporte')+g('b-refeicao')+g('b-cesta')+g('b-cobertura')+g('b-outros');
+  const m2 = sub21+sub22+b23;
+  const m3a=sal*0.0026, m3b=sal*0.0002, m3c=sal*0.001, m3d=sal*0.0103, m3e=sal*0.003, m3f=sal*0.017;
+  const m3 = m3a+m3b+m3c+m3d+m3e+m3f;
+  const m4a=sal*0.0833, m4b=sal*0.0222, m4c=sal*0.0001, m4d=sal*0.0002, m4f=sal*0.0166;
+  const m4 = m4a+m4b+m4c+m4d+m4f+g('m4-intrajornada');
+  const m5 = g('i-uniformes')+g('i-materiais')+g('i-equipamentos')+g('i-outros');
+  const sub12345 = sal+m2+m3+m4+m5;
+  const indiretos=sub12345*(g('p-indiretos')/100), lucro=sub12345*(g('p-lucro')/100);
+  const cofins=sub12345*(g('p-cofins')/100), pis=sub12345*(g('p-pis')/100), iss=sub12345*(g('p-iss')/100);
+  const m6 = indiretos+lucro+cofins+pis+iss;
+  const totalEmp = sub12345+m6;
+  const qtd = parseInt(document.getElementById('qtd-emp').value)||1;
+
+  s('v-21a',v21a); s('v-21b',v21b); s('sub-21',sub21);
+  s('v-m3a',m3a); s('v-m3b',m3b); s('v-m3c',m3c); s('v-m3d',m3d); s('v-m3e',m3e); s('v-m3f',m3f);
+  s('v-m4a',m4a); s('v-m4b',m4b); s('v-m4c',m4c); s('v-m4d',m4d); s('v-m4f',m4f);
+  s('sub-22',sub22); s('sub-23',b23); s('sub-m2',m2);
+  s('sub-m1',sal); s('sub-m3',m3); s('sub-m4',m4); s('sub-m5',m5); s('sub-m6',m6);
+  s('t-m1',sal); s('t-m2',m2); s('t-m3',m3); s('t-m4',m4); s('t-m5',m5); s('t-m6',m6);
+  s('r-m1',sal); s('r-m2',m2); s('r-m3',m3); s('r-m4',m4); s('r-m5',m5);
+  s('r-sub',sub12345); s('r-m6',m6); s('r-total',totalEmp);
+  document.getElementById('m-custo').textContent = fmt(sub12345);
+  document.getElementById('m-bdi').textContent   = fmt(m6);
+  document.getElementById('m-total').textContent = fmt(totalEmp);
+  document.getElementById('m-contrato').textContent = fmt(totalEmp*(parseInt(document.getElementById('qtd-emp').value)||1));
+}
+
+document.querySelectorAll('input').forEach(el => el.addEventListener('input', calc));
+calc();
+</script>
+</body>
+</html>
